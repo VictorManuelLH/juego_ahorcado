@@ -4,71 +4,117 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>El Ahorcado - Informática</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+    <div class="noise-overlay"></div>
     <div class="container">
 
         <!-- Pantalla de inicio -->
         <div id="start-screen" class="screen active">
-            <div class="card start-screen">
-                <h1 class="game-title">El Ahorcado</h1>
-                <p class="game-subtitle">Pon a prueba tus conocimientos sobre informática e ingeniería en software</p>
-                <div class="rules">
-                    <h3>Reglas del juego</h3>
-                    <ul>
-                        <li>25 preguntas sobre términos técnicos</li>
-                        <li>3 opciones por pregunta, solo una es correcta</li>
-                        <li>Si fallas, se dibuja una parte del ahorcado</li>
-                        <li>6 errores y el muñeco se completa: ¡pierdes!</li>
-                        <li>Sobrevive las 25 preguntas para ganar</li>
-                    </ul>
+            <div class="start-layout">
+                <div class="start-visual">
+                    <svg id="intro-svg" viewBox="0 0 200 220" width="160" height="176">
+                        <line x1="20" y1="210" x2="180" y2="210" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="60" y1="210" x2="60" y2="20" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="60" y1="20" x2="130" y2="20" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="130" y1="20" x2="130" y2="45" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="130" cy="65" r="20" stroke="#f97316" stroke-width="2.5" fill="none" stroke-dasharray="126" stroke-dashoffset="126" class="intro-part" style="--delay:0.3s"/>
+                        <line x1="130" y1="85" x2="130" y2="140" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="55" stroke-dashoffset="55" class="intro-part" style="--delay:0.55s"/>
+                        <line x1="130" y1="100" x2="100" y2="125" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="40" stroke-dashoffset="40" class="intro-part" style="--delay:0.75s"/>
+                        <line x1="130" y1="100" x2="160" y2="125" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="40" stroke-dashoffset="40" class="intro-part" style="--delay:0.9s"/>
+                        <line x1="130" y1="140" x2="100" y2="175" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="48" stroke-dashoffset="48" class="intro-part" style="--delay:1.05s"/>
+                        <line x1="130" y1="140" x2="160" y2="175" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="48" stroke-dashoffset="48" class="intro-part" style="--delay:1.2s"/>
+                    </svg>
                 </div>
-                <button class="btn-play" onclick="startGame()">Jugar</button>
+                <div class="start-content">
+                    <div class="start-badge">Arquitectura · Ensamblador · Programación</div>
+                    <h1 class="game-title">EL AHORCADO</h1>
+                    <p class="game-subtitle">Pon a prueba tus conocimientos técnicos<br>antes de que sea demasiado tarde.</p>
+
+                    <div class="best-score-banner" id="best-score-banner" style="display:none">
+                        <span class="best-icon">🏆</span>
+                        <span>Mejor racha: <strong id="best-score-val">0</strong> correctas seguidas</span>
+                    </div>
+
+                    <div class="rules-grid">
+                        <div class="rule-chip">📋 25 preguntas aleatorias</div>
+                        <div class="rule-chip">⏱️ 20 s por pregunta</div>
+                        <div class="rule-chip">☠️ 6 errores = game over</div>
+                        <div class="rule-chip">🔥 Racha = puntos extra</div>
+                    </div>
+
+                    <button class="btn-play" onclick="startGame()">
+                        <span class="btn-play-text">JUGAR</span>
+                        <span class="btn-play-arrow">→</span>
+                    </button>
+                </div>
             </div>
         </div>
 
         <!-- Pantalla de juego -->
         <div id="game-screen" class="screen">
-            <div class="hangman-wrapper">
-                <div class="hangman-header">
-                    <span id="progress-text">Nivel 1 / 25</span>
-                    <span id="errors-text" class="errors-counter">Errores: 0 / 6</span>
+
+            <!-- HUD superior -->
+            <div class="hud">
+                <div class="hud-left">
+                    <span class="hud-label">NIVEL</span>
+                    <span class="hud-value" id="progress-text">1 / 25</span>
                 </div>
-                <div class="hangman-drawing">
-                    <svg id="hangman-svg" viewBox="0 0 200 220" width="200" height="220">
-                        <!-- Estructura (siempre visible) -->
-                        <line x1="20" y1="210" x2="180" y2="210" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="60" y1="210" x2="60" y2="20" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="60" y1="20" x2="130" y2="20" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="130" y1="20" x2="130" y2="45" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-                        <!-- Partes del cuerpo (ocultas por defecto) -->
-                        <!-- 1: Cabeza -->
-                        <circle id="hm-head" cx="130" cy="65" r="20" stroke="#f87171" stroke-width="3" fill="none" class="hm-part"/>
-                        <!-- 2: Cuerpo -->
-                        <line id="hm-body" x1="130" y1="85" x2="130" y2="140" stroke="#f87171" stroke-width="3" stroke-linecap="round" class="hm-part"/>
-                        <!-- 3: Brazo izquierdo -->
-                        <line id="hm-left-arm" x1="130" y1="100" x2="100" y2="125" stroke="#f87171" stroke-width="3" stroke-linecap="round" class="hm-part"/>
-                        <!-- 4: Brazo derecho -->
-                        <line id="hm-right-arm" x1="130" y1="100" x2="160" y2="125" stroke="#f87171" stroke-width="3" stroke-linecap="round" class="hm-part"/>
-                        <!-- 5: Pierna izquierda -->
-                        <line id="hm-left-leg" x1="130" y1="140" x2="100" y2="175" stroke="#f87171" stroke-width="3" stroke-linecap="round" class="hm-part"/>
-                        <!-- 6: Pierna derecha -->
-                        <line id="hm-right-leg" x1="130" y1="140" x2="160" y2="175" stroke="#f87171" stroke-width="3" stroke-linecap="round" class="hm-part"/>
-                        <!-- Cara triste (aparece al perder) -->
-                        <g id="hm-face-sad" class="hm-part">
-                            <line x1="122" y1="60" x2="126" y2="64" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="126" y1="60" x2="122" y2="64" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="134" y1="60" x2="138" y2="64" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="138" y1="60" x2="134" y2="64" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M 122 76 Q 130 70 138 76" stroke="#f87171" stroke-width="2" fill="none" stroke-linecap="round"/>
-                        </g>
-                    </svg>
+                <div class="hud-center">
+                    <div class="streak-display" id="streak-display">
+                        <span class="streak-icon"></span>
+                        <span id="streak-count">0</span>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <span class="hud-label">ERRORES</span>
+                    <span class="hud-value errors-val" id="errors-text">0 / 6</span>
                 </div>
             </div>
 
-            <div class="card">
-                <span class="category-tag" id="category-tag"></span>
+            <!-- Timer bar -->
+            <div class="timer-track">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <div class="timer-label" id="timer-label">20</div>
+
+            <!-- Ahorcado -->
+            <div class="hangman-wrapper">
+                <svg id="hangman-svg" viewBox="0 0 200 220" width="180" height="198">
+                    <line x1="20" y1="210" x2="180" y2="210" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="60" y1="210" x2="60" y2="20" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="60" y1="20" x2="130" y2="20" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="130" y1="20" x2="130" y2="45" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                    <!-- rope knot -->
+                    <circle cx="130" cy="45" r="3" fill="#334155"/>
+                    <!-- Partes del cuerpo -->
+                    <circle id="hm-head" cx="130" cy="65" r="20" stroke="#f97316" stroke-width="3" fill="none" class="hm-part"/>
+                    <line id="hm-body" x1="130" y1="85" x2="130" y2="140" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="hm-part"/>
+                    <line id="hm-left-arm" x1="130" y1="100" x2="100" y2="125" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="hm-part"/>
+                    <line id="hm-right-arm" x1="130" y1="100" x2="160" y2="125" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="hm-part"/>
+                    <line id="hm-left-leg" x1="130" y1="140" x2="100" y2="175" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="hm-part"/>
+                    <line id="hm-right-leg" x1="130" y1="140" x2="160" y2="175" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="hm-part"/>
+                    <!-- Cara triste -->
+                    <g id="hm-face-sad" class="hm-part">
+                        <line x1="122" y1="60" x2="126" y2="64" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="126" y1="60" x2="122" y2="64" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="134" y1="60" x2="138" y2="64" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="138" y1="60" x2="134" y2="64" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M 122 76 Q 130 70 138 76" stroke="#f97316" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Card de pregunta -->
+            <div class="question-card" id="question-card">
+                <div class="question-meta">
+                    <span class="category-tag" id="category-tag"></span>
+                    <span class="points-tag" id="points-tag">+10 pts</span>
+                </div>
                 <p class="statement" id="question-text"></p>
 
                 <div class="options-container" id="options-container">
@@ -82,13 +128,15 @@
                     <p id="explanation-text"></p>
                 </div>
 
-                <button class="btn-next" id="btn-next" onclick="nextQuestion()">Siguiente</button>
+                <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+                    Siguiente <span class="btn-next-arrow">→</span>
+                </button>
             </div>
         </div>
 
         <!-- Pantalla de resultados -->
         <div id="results-screen" class="screen">
-            <div class="card results-card">
+            <div class="results-layout">
                 <div class="results-icon" id="results-icon"></div>
                 <h2 class="results-title" id="results-title">Resultados</h2>
                 <p class="results-message" id="results-message"></p>
@@ -103,12 +151,20 @@
                         <div class="result-stat-label">Errores</div>
                     </div>
                     <div class="result-stat">
+                        <div class="result-stat-value orange" id="score-display">0</div>
+                        <div class="result-stat-label">Puntos</div>
+                    </div>
+                    <div class="result-stat">
                         <div class="result-stat-value blue" id="level-reached">0</div>
-                        <div class="result-stat-label">Nivel alcanzado</div>
+                        <div class="result-stat-label">Nivel</div>
                     </div>
                 </div>
 
-                <button class="btn-play" onclick="startGame()">Jugar de nuevo</button>
+                <div class="best-streak-result" id="best-streak-result"></div>
+
+                <div class="results-buttons">
+                    <button class="btn-play" onclick="startGame()">Jugar de nuevo</button>
+                </div>
             </div>
         </div>
 
